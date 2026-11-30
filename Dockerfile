@@ -12,8 +12,8 @@ COPY mvnw pom.xml ./
 RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 
 COPY src ./src
-RUN --mount=type=cache,id=m2,target=/root/.m2 \
-    --mount=type=cache,id=target,target=/build/target \
+RUN --mount=type=cache,id=s/093566f8-f6e8-4d71-a698-3a9af43c01e0-/root/.m2,target=/root/.m2 \
+    --mount=type=cache,id=s/093566f8-f6e8-4d71-a698-3a9af43c01e0-/build/target,target=/build/target \
     ./mvnw -B -q package -DskipTests && \
     cp target/mpaz-backend-*.jar /build/app.jar
 
