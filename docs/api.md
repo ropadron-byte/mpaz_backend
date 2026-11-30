@@ -2,7 +2,10 @@
 
 Base URL local: `http://localhost:8080`
 
-Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+Demo en línea: `https://mpazbackend-production.up.railway.app`
+
+Swagger UI local: `http://localhost:8080/swagger-ui/index.html`
+Swagger UI demo: `https://mpazbackend-production.up.railway.app/swagger-ui/index.html`
 
 Todas las fechas de la API son **epoch millis** (`long`) calculados en zona
 `America/Santiago`, para que Android no tenga ambigüedad de zona horaria.

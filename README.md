@@ -11,6 +11,23 @@ responda la actividad y la finalice.
 
 ---
 
+## Demo en línea
+
+| Recurso | URL |
+|---|---|
+| API | <https://mpazbackend-production.up.railway.app> |
+| Swagger UI | <https://mpazbackend-production.up.railway.app/swagger-ui/index.html> |
+| OpenAPI JSON | <https://mpazbackend-production.up.railway.app/v3/api-docs> |
+| Salud | <https://mpazbackend-production.up.railway.app/actuator/health> |
+
+Credenciales de demostración: `psic.demo` / `demo1234`.
+
+> El código de acceso del alumno se genera desde el panel del psicólogo y vence a los
+> 30 minutos. En una base nueva, el código de `EST-004` se imprime una sola vez en los
+> logs del servidor.
+
+---
+
 ## 1. Stack
 
 | Pieza | Versión / decisión |
