@@ -81,9 +81,14 @@ docker compose logs -f db        # no muestra el código
 # Código de demostración para EST-004: XXXX-XXXX (vigente 30 minutos, un solo uso)
 ```
 
-Si el código venció, genera uno nuevo con el endpoint
-`POST /api/v1/psicologo/aplicaciones/4/codigo` desde Swagger (el id 4 es la aplicación
-pendiente en una base recién creada).
+Si el código venció o esa aplicación ya se usó, puedes crear una aplicación nueva con
+`POST /api/v1/psicologo/aplicaciones` (la respuesta incluye el código completo) o renovar
+el código de una aplicación pendiente:
+
+```text
+GET  /api/v1/psicologo/aplicaciones?estado=PENDIENTE   → elige el id
+POST /api/v1/psicologo/aplicaciones/{id}/codigo        → devuelve un código nuevo
+```
 
 ---
 

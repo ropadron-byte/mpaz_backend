@@ -149,4 +149,6 @@ Archivos: `V1__esquema_mpaz.sql`, `V2__datos_demo.sql`, entidades y repositorios
 10. `GET /auditoria` muestra todo el recorrido.
 
 También se puede probar el código demo de EST-004 que aparece una sola vez en el log al
-arrancar (o renovarlo con `POST /api/v1/psicologo/aplicaciones/4/codigo`).
+arrancar. Si esa aplicación ya se usó o el código venció, crea una aplicación nueva con
+`POST /api/v1/psicologo/aplicaciones` o renueva el código de una aplicación pendiente con
+`POST /api/v1/psicologo/aplicaciones/{id}/codigo`; ambas respuestas incluyen el código.
