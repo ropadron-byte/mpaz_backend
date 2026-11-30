@@ -1,0 +1,6 @@
+# Contexto mínimo para construir la imagen del backend.
+.env
+.git/
+target/
+logs/
+*.log

@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: MPAZ PsicoEvalúa
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/mpaz?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago}
+    username: ${DB_USER:root}
+    # Sin valor por defecto: si falta, la app no arranca con una clave conocida.
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: America/Santiago
+
+  jackson:
+    time-zone: America/Santiago
+
+jwt:
+  # Mínimo 32 bytes. Sin valor por defecto: la app no arranca si falta o es débil.
+  secret: ${JWT_SECRET}
+  # 8 horas: la misma duración que la sesión recordada de la app.
+  expiracion-psicologo-ms: 28800000
+  # 2 horas: suficiente para completar una actividad y no reutilizar el token.
+  expiracion-estudiante-ms: 7200000
+
+cors:
+  allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+
+mpaz:
+  demo:
+    # Si está activo y no hay aplicaciones, se crean 4 aplicaciones de ejemplo
+    # (una por cada estado: pendiente, en desarrollo, finalizada y revisada).
+    habilitado: ${MPAZ_DEMO:true}
+    psicologo-usuario: ${PSICOLOGO_USUARIO:psic.demo}
+    psicologo-password: ${PSICOLOGO_PASSWORD:demo1234}
+    psicologo-nombre: ${PSICOLOGO_NOMBRE:Psic. Demo}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

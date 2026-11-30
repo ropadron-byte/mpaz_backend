@@ -1,0 +1,60 @@
+# Producción simple: MySQL + backend.
+# Uso: docker compose -f docker-compose.prod.yml up -d --build --wait --wait-timeout 600
+#
+# El usuario mpaz_migrator (Flyway) lo crea la imagen de MySQL con permisos sobre mpaz.*.
+# El script de docker/mysql-init crea mpaz_app, que solo puede leer y escribir datos.
+services:
+  db:
+    image: mysql:8.4
+    container_name: mpaz-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: mpaz
+      MYSQL_USER: mpaz_migrator
+      MYSQL_PASSWORD: ${MIGRATOR_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      TZ: America/Santiago
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro,z
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  backend:
+    build: .
+    image: mpaz-backend:latest
+    container_name: mpaz-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://db:3306/mpaz
+      DB_USER: mpaz_app
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+      FLYWAY_USER: mpaz_migrator
+      FLYWAY_PASSWORD: ${MIGRATOR_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+      MPAZ_DEMO: ${MPAZ_DEMO:-true}
+      PSICOLOGO_USUARIO: ${PSICOLOGO_USUARIO:-psic.demo}
+      PSICOLOGO_PASSWORD: ${PSICOLOGO_PASSWORD:-demo1234}
+      PSICOLOGO_NOMBRE: ${PSICOLOGO_NOMBRE:-Psic. Demo}
+    mem_limit: 768m
+    logging: *logs
+
+volumes:
+  mysql_data:
