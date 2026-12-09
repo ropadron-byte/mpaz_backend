@@ -13,7 +13,7 @@ import java.util.Optional;
 
 public interface AplicacionRepository extends JpaRepository<Aplicacion, Long> {
 
-    @EntityGraph(attributePaths = {"instrumento", "estudiante"})
+    @EntityGraph(attributePaths = {"instrumento", "estudiante", "estudiante.curso"})
     @Query("select a from Aplicacion a where a.id = :id")
     Optional<Aplicacion> findDetalleById(@Param("id") Long id);
 
@@ -32,10 +32,12 @@ public interface AplicacionRepository extends JpaRepository<Aplicacion, Long> {
             select a from Aplicacion a
               join fetch a.instrumento i
               join fetch a.estudiante e
+              join fetch e.curso c
             where (:estado is null or a.estado = :estado)
               and (:texto is null
                    or lower(e.id) like lower(concat('%', :texto, '%'))
-                   or lower(e.curso) like lower(concat('%', :texto, '%'))
+                   or lower(e.nombre) like lower(concat('%', :texto, '%'))
+                   or lower(c.nombre) like lower(concat('%', :texto, '%'))
                    or lower(i.nombre) like lower(concat('%', :texto, '%')))
             order by a.creadaEn desc
             """)

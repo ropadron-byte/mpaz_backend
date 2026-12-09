@@ -1,6 +1,8 @@
 package com.mpaz.backend.util;
 
 import com.mpaz.backend.dto.AuditoriaResponse;
+import com.mpaz.backend.dto.CursoResponse;
+import com.mpaz.backend.dto.EstudianteDetalleResponse;
 import com.mpaz.backend.dto.EstudianteResponse;
 import com.mpaz.backend.dto.InstrumentoDetalleResponse;
 import com.mpaz.backend.dto.InstrumentoEstudianteResponse;
@@ -11,6 +13,7 @@ import com.mpaz.backend.dto.OpcionResponse;
 import com.mpaz.backend.dto.PreguntaResponse;
 import com.mpaz.backend.dto.UsuarioResponse;
 import com.mpaz.backend.entity.Auditoria;
+import com.mpaz.backend.entity.Curso;
 import com.mpaz.backend.entity.Estudiante;
 import com.mpaz.backend.entity.Instrumento;
 import com.mpaz.backend.entity.Observacion;
@@ -31,7 +34,26 @@ public final class DtoMapper {
     }
 
     public static EstudianteResponse estudiante(Estudiante estudiante) {
-        return new EstudianteResponse(estudiante.getId(), estudiante.getCurso());
+        return new EstudianteResponse(
+                estudiante.getId(),
+                estudiante.getNombre(),
+                estudiante.getCurso().getNombre());
+    }
+
+    public static EstudianteDetalleResponse estudianteDetalle(Estudiante estudiante) {
+        return new EstudianteDetalleResponse(
+                estudiante.getId(),
+                estudiante.getNombre(),
+                estudiante.getRut(),
+                estudiante.getEdad(),
+                estudiante.getDiagnostico(),
+                estudiante.getAntecedentePie(),
+                estudiante.getCurso().getId(),
+                estudiante.getCurso().getNombre());
+    }
+
+    public static CursoResponse curso(Curso curso) {
+        return new CursoResponse(curso.getId(), curso.getNombre());
     }
 
     public static List<OpcionResponse> opciones(Instrumento instrumento) {

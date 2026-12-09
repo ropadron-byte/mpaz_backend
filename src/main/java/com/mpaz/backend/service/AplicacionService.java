@@ -238,7 +238,7 @@ public class AplicacionService {
         return new AplicacionResumenResponse(
                 aplicacion.getId(),
                 aplicacion.getEstudiante().getId(),
-                aplicacion.getEstudiante().getCurso(),
+                aplicacion.getEstudiante().getCurso().getNombre(),
                 aplicacion.getInstrumento().getId(),
                 aplicacion.getInstrumento().getNombre(),
                 aplicacion.getEstado(),
@@ -253,7 +253,7 @@ public class AplicacionService {
         return new AplicacionCreadaResponse(
                 aplicacion.getId(),
                 aplicacion.getEstudiante().getId(),
-                aplicacion.getEstudiante().getCurso(),
+                aplicacion.getEstudiante().getCurso().getNombre(),
                 aplicacion.getInstrumento().getId(),
                 aplicacion.getInstrumento().getNombre(),
                 aplicacion.getEstado(),

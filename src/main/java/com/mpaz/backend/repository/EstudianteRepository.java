@@ -8,4 +8,6 @@ import java.util.List;
 public interface EstudianteRepository extends JpaRepository<Estudiante, String> {
 
     List<Estudiante> findAllByOrderByIdAsc();
+
+    List<Estudiante> findAllByCurso_IdOrderByIdAsc(Long cursoId);
 }

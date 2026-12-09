@@ -85,7 +85,7 @@ class SeguridadApiTest {
     void accesoConCodigoEsPublico() throws Exception {
         when(accesoEstudianteService.acceder(any())).thenReturn(new AccesoResponse(
                 "token-estudiante", "Bearer", 7_200_000L, 5L, EstadoAplicacion.PENDIENTE,
-                new EstudianteResponse("EST-001", "5.º B"),
+                new EstudianteResponse("EST-001", "Sofía Contreras", "5.º B"),
                 new InstrumentoEstudianteResponse(1L, "Hábitos", "Cuestionario", "5.º a 8.º", 10,
                         "Nunca … Siempre", "Lee cada frase", 12)));
 
@@ -111,7 +111,7 @@ class SeguridadApiTest {
     void estudianteConTokenDeActividadPuedeVerSuActividad() throws Exception {
         when(actividadEstudianteService.actividad(5L)).thenReturn(new ActividadResponse(
                 5L, EstadoAplicacion.EN_DESARROLLO, 1_700_000_000_000L, null,
-                new EstudianteResponse("EST-001", "5.º B"),
+                new EstudianteResponse("EST-001", "Sofía Contreras", "5.º B"),
                 new InstrumentoEstudianteResponse(1L, "Hábitos", "Cuestionario", "5.º a 8.º", 10,
                         "Nunca … Siempre", "Lee cada frase", 12),
                 List.of(), 0));

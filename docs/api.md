@@ -155,18 +155,62 @@ para no alterar resultados históricos.
 
 ---
 
+## Cursos
+
+### `GET /api/v1/psicologo/cursos`
+
+Psicólogo. Catálogo de cursos ficticios usado para filtrar estudiantes.
+
+```json
+[
+  { "id": 1, "nombre": "Pre-Kínder A" },
+  { "id": 12, "nombre": "5.º A" },
+  { "id": 13, "nombre": "5.º B" }
+]
+```
+
+---
+
 ## Estudiantes
 
 ### `GET /api/v1/psicologo/estudiantes`
 
-Psicólogo.
+Psicólogo. Lista estudiantes ficticios; si se entrega `cursoId`, solo devuelve los del curso.
+
+Parámetros:
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `cursoId` | long opcional | Filtra por curso |
 
 ```json
 [
-  { "id": "EST-001", "curso": "5.º B" },
-  { "id": "EST-002", "curso": "7.º A" }
+  {
+    "id": "EST-001",
+    "nombre": "Sofía Contreras",
+    "rut": "99.999.990-5",
+    "edad": 10,
+    "diagnostico": "Sin diagnóstico registrado",
+    "antecedentePie": "Sin antecedentes PIE",
+    "cursoId": 13,
+    "curso": "5.º B"
+  },
+  {
+    "id": "EST-002",
+    "nombre": "Matías Fuentes",
+    "rut": "99.999.991-3",
+    "edad": 12,
+    "diagnostico": "Dificultad de atención (dato de prueba)",
+    "antecedentePie": "PIE: apoyo en atención (dato de prueba)",
+    "cursoId": 17,
+    "curso": "7.º A"
+  }
 ]
 ```
+
+> Todos los valores son inventados. El endpoint del psicólogo puede incluir RUT, edad,
+> diagnóstico y antecedente PIE, pero las rutas del estudiante **nunca** exponen esos campos:
+> allí el objeto `estudiante` solo contiene `id`, `nombre` y `curso`.
 
 ---
 
@@ -189,7 +233,7 @@ Parámetros:
 | Parámetro | Tipo | Descripción |
 |---|---|---|
 | `estado` | enum opcional | `PENDIENTE`, `EN_DESARROLLO`, `FINALIZADA`, `REVISADA` |
-| `texto` | string opcional | Busca por ID de estudiante, curso o nombre del instrumento |
+| `texto` | string opcional | Busca por ID o nombre del estudiante, curso o nombre del instrumento |
 | `pagina` | int, por defecto 0 | Página |
 | `tamanio` | int, por defecto 20 | Tamaño, máximo 100 |
 
@@ -257,7 +301,7 @@ aparecen sin respuesta. La app cliente debe avisar que todavía no hay resultado
 ```json
 {
   "id": 2,
-  "estudiante": { "id": "EST-002", "curso": "7.º A" },
+  "estudiante": { "id": "EST-002", "nombre": "Matías Fuentes", "curso": "7.º A" },
   "instrumento": {
     "id": 1,
     "nombre": "Hábitos de estudio (ficticio)",
@@ -368,7 +412,7 @@ Público. Canjea el código por un token de estudiante de 2 horas, atado a esa a
   "expiraEn": 7200000,
   "aplicacionId": 5,
   "estado": "PENDIENTE",
-  "estudiante": { "id": "EST-001", "curso": "5.º B" },
+  "estudiante": { "id": "EST-001", "nombre": "Sofía Contreras", "curso": "5.º B" },
   "instrumento": {
     "id": 1,
     "nombre": "Hábitos de estudio (ficticio)",
@@ -410,7 +454,7 @@ observaciones ni historial.
   "estado": "EN_DESARROLLO",
   "inicio": 1764550100000,
   "fin": null,
-  "estudiante": { "id": "EST-001", "curso": "5.º B" },
+  "estudiante": { "id": "EST-001", "nombre": "Sofía Contreras", "curso": "5.º B" },
   "instrumento": {
     "id": 1,
     "nombre": "Hábitos de estudio (ficticio)",
