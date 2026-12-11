@@ -54,6 +54,10 @@ public class Aplicacion {
     @Column(name = "vence_en", nullable = false)
     private LocalDateTime venceEn;
 
+    /** Minutos que el estudiante tiene para ingresar por primera vez con el código. */
+    @Column(name = "vigencia_minutos", nullable = false)
+    private Integer vigenciaMinutos = 30;
+
     @Column(nullable = false)
     private Boolean usado = false;
 

@@ -11,5 +11,6 @@ public record AplicacionCreadaResponse(
         EstadoAplicacion estado,
         long creadaEn,
         long venceEn,
+        int vigenciaMinutos,
         String codigo) {
 }

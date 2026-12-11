@@ -22,8 +22,9 @@ responda la actividad y la finalice.
 
 Credenciales de demostración: `psic.demo` / `demo1234`.
 
-> El código de acceso del alumno se genera desde el panel del psicólogo y vence a los
-> 30 minutos. En una base nueva, el código de `EST-004` se imprime una sola vez en los
+> El código de acceso del alumno se genera desde el panel del psicólogo. Al crear la
+> aplicación se elige cuántos minutos tiene para ingresar por primera vez (30 por
+> defecto). En una base nueva, el código de `EST-004` se imprime una sola vez en los
 > logs del servidor.
 
 ---
@@ -72,18 +73,18 @@ En Windows: `.\scripts\dev.ps1`.
 ### Código del estudiante demo
 
 Al primer arranque se crean 4 aplicaciones de ejemplo. La de **EST-004** queda pendiente
-con un código de 30 minutos y un solo uso. El código completo se imprime **una sola vez**
-en el log:
+con un código de 30 minutos (la vigencia por defecto). El código completo se imprime
+**una sola vez** en el log:
 
 ```bash
 docker compose logs -f db        # no muestra el código
 # El código aparece en la consola donde corre Spring Boot:
-# Código de demostración para EST-004: XXXX-XXXX (vigente 30 minutos, un solo uso)
+# Código de demostración para EST-004: XXXX-XXXX (vigente 30 minutos)
 ```
 
-Si el código venció o esa aplicación ya se usó, puedes crear una aplicación nueva con
-`POST /api/v1/psicologo/aplicaciones` (la respuesta incluye el código completo) o renovar
-el código de una aplicación pendiente:
+Si el código venció, esa aplicación ya se usó o quieres cambiar la vigencia, puedes crear
+una aplicación nueva con `POST /api/v1/psicologo/aplicaciones` (la respuesta incluye el
+código completo) o renovar el código de una aplicación pendiente:
 
 ```text
 GET  /api/v1/psicologo/aplicaciones?estado=PENDIENTE   → elige el id
@@ -105,10 +106,11 @@ POST /api/v1/psicologo/aplicaciones/{id}/codigo        → devuelve un código n
 3. **Crear aplicación**:
    `POST /api/v1/psicologo/aplicaciones`
    ```json
-   { "instrumentoId": 1, "estudianteId": "EST-001" }
+   { "instrumentoId": 1, "estudianteId": "EST-001", "vigenciaMinutos": 60 }
    ```
-   La respuesta incluye el código completo (`XXXX-XXXX`) y su vencimiento.
-   El código no se vuelve a mostrar: solo se guarda su hash.
+   `vigenciaMinutos` es opcional (30 por defecto, máximo 43200 = 30 días) y limita solo
+   el primer ingreso. La respuesta incluye el código completo (`XXXX-XXXX`) y su
+   vencimiento. El código no se vuelve a mostrar: solo se guarda su hash.
 
 4. **Ingreso del estudiante**: `POST /api/v1/estudiante/acceso`
    ```json
@@ -179,8 +181,9 @@ La referencia detallada con cuerpos y respuestas está en [`docs/api.md`](docs/a
 | 401 | `NO_AUTENTICADO` | Falta el token o es inválido |
 | 403 | `ACCESO_DENEGADO` | El rol no permite la ruta |
 | 404 | `CODIGO_INVALIDO` | El código no existe |
-| 410 | `CODIGO_VENCIDO` | Pasaron más de 30 minutos |
-| 409 | `CODIGO_USADO` | El código ya se usó |
+| 410 | `CODIGO_VENCIDO` | No se ingresó dentro de la vigencia elegida |
+| 409 | `CODIGO_USADO` | La aplicación sigue pendiente pero el código ya se usó |
+| 409 | `ACTIVIDAD_FINALIZADA` | La actividad ya está finalizada o revisada |
 | 409 | `REGLA_NEGOCIO` | Transición de estado no permitida |
 | 400 | `DATOS_INVALIDOS` | Validación del cuerpo |
 
@@ -195,8 +198,10 @@ La referencia detallada con cuerpos y respuestas está en [`docs/api.md`](docs/a
 - **Token de psicólogo:** dura 8 horas; se vuelve a consultar la base en cada petición,
   de modo que un usuario desactivado pierde el acceso.
 - **Códigos:** `XXXX-XXXX`, alfabeto sin caracteres ambiguos (`0`, `O`, `1`, `I`),
-  30 minutos, un solo uso, guardados como hash SHA-256. El código completo solo se
-  devuelve al crearlo o renovarlo. En auditoría solo queda el prefijo.
+  vigencia configurable de 1 a 43200 minutos (30 por defecto), guardados como hash
+  SHA-256. La vigencia limita solo el primer ingreso; si la actividad ya está en
+  desarrollo, el mismo código permite reingresar sin límite de tiempo. El código completo
+  solo se devuelve al crearlo o renovarlo. En auditoría solo queda el prefijo.
 - **El estudiante nunca recibe** puntajes, observaciones, historial ni auditoría.
 - **Puntajes históricos:** se calculan y guardan al finalizar. Editar un instrumento
   después no cambia resultados anteriores. Además, un instrumento con aplicaciones

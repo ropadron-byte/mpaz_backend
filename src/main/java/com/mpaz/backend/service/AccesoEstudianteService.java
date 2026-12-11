@@ -30,6 +30,10 @@ public class AccesoEstudianteService {
     /**
      * Canjea el código por un token de una sola aplicación. El token no identifica
      * a la persona ni permite leer resultados: solo responder esa actividad.
+     *
+     * <p>La vigencia del código solo limita el primer ingreso. Si la actividad ya
+     * está en desarrollo, el estudiante puede volver a entrar con el mismo código
+     * sin importar cuándo lo hizo por primera vez.</p>
      */
     @Transactional
     public AccesoResponse acceder(AccesoRequest request) {
@@ -42,8 +46,18 @@ public class AccesoEstudianteService {
                 .findByCodigoHash(codigoService.hash(normalizado))
                 .orElseThrow(() -> new CodigoAccesoException(CodigoAccesoException.Motivo.INVALIDO));
 
-        if (Boolean.TRUE.equals(aplicacion.getUsado())
-                || aplicacion.getEstado() != EstadoAplicacion.PENDIENTE) {
+        if (aplicacion.getEstado() == EstadoAplicacion.FINALIZADA
+                || aplicacion.getEstado() == EstadoAplicacion.REVISADA) {
+            throw new CodigoAccesoException(CodigoAccesoException.Motivo.FINALIZADA);
+        }
+
+        // Si ya está en desarrollo, se permite reingresar con el mismo código para continuar.
+        if (aplicacion.getEstado() == EstadoAplicacion.EN_DESARROLLO) {
+            return responder(aplicacion, "REINGRESO_ESTUDIANTE",
+                    "El estudiante reingresó con el código " + aplicacion.getCodigoPrefijo());
+        }
+
+        if (Boolean.TRUE.equals(aplicacion.getUsado())) {
             throw new CodigoAccesoException(CodigoAccesoException.Motivo.USADO);
         }
 
@@ -51,6 +65,11 @@ public class AccesoEstudianteService {
             throw new CodigoAccesoException(CodigoAccesoException.Motivo.VENCIDO);
         }
 
+        return responder(aplicacion, "ACCESO_ESTUDIANTE",
+                "Código " + aplicacion.getCodigoPrefijo() + " validado por el estudiante");
+    }
+
+    private AccesoResponse responder(Aplicacion aplicacion, String accion, String detalle) {
         Instrumento instrumento = instrumentoRepository.findDetalleById(aplicacion.getInstrumento().getId())
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "instrumento", aplicacion.getInstrumento().getId()));
@@ -59,8 +78,7 @@ public class AccesoEstudianteService {
         long expiraEn = System.currentTimeMillis() + jwtService.getExpiracionEstudianteMs();
 
         // En la auditoría solo se guarda el prefijo del código, nunca el código completo.
-        auditoriaService.registrar(null, aplicacion, "ACCESO_ESTUDIANTE",
-                "Código " + aplicacion.getCodigoPrefijo() + " validado por el estudiante");
+        auditoriaService.registrar(null, aplicacion, accion, detalle);
 
         return new AccesoResponse(
                 token,

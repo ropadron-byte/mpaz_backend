@@ -12,6 +12,7 @@ public record RevisionResponse(
         long creadaEn,
         Long inicio,
         Long fin,
+        int vigenciaMinutos,
         PuntajeResponse puntaje,
         List<PreguntaRevisionResponse> preguntas,
         List<ObservacionResponse> observaciones) {

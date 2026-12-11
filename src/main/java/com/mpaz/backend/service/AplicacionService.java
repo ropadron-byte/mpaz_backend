@@ -46,8 +46,11 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AplicacionService {
 
-    /** Vigencia del código de acceso: 30 minutos y un solo uso. */
-    public static final int MINUTOS_VIGENCIA_CODIGO = 30;
+    /** Vigencia por defecto para ingresar por primera vez: 30 minutos. */
+    public static final int MINUTOS_VIGENCIA_POR_DEFECTO = 30;
+
+    /** Vigencia máxima configurable: 30 días. */
+    public static final int MINUTOS_VIGENCIA_MAXIMA = 43200;
 
     private final AplicacionRepository aplicacionRepository;
     private final InstrumentoRepository instrumentoRepository;
@@ -97,6 +100,9 @@ public class AplicacionService {
         Usuario psicologo = usuarioActualService.obtener();
         CodigoGenerado codigo = generarCodigoUnico();
         LocalDateTime ahora = Fechas.ahora();
+        int vigenciaMinutos = request.vigenciaMinutos() == null
+                ? MINUTOS_VIGENCIA_POR_DEFECTO
+                : request.vigenciaMinutos();
 
         Aplicacion aplicacion = new Aplicacion();
         aplicacion.setInstrumento(instrumento);
@@ -104,16 +110,18 @@ public class AplicacionService {
         aplicacion.setCodigoHash(codigo.hash());
         aplicacion.setCodigoPrefijo(codigo.prefijo());
         aplicacion.setCreadaEn(ahora);
-        aplicacion.setVenceEn(ahora.plusMinutes(MINUTOS_VIGENCIA_CODIGO));
+        aplicacion.setVenceEn(ahora.plusMinutes(vigenciaMinutos));
+        aplicacion.setVigenciaMinutos(vigenciaMinutos);
         aplicacion.setUsado(false);
         aplicacion.setEstado(EstadoAplicacion.PENDIENTE);
         aplicacionRepository.save(aplicacion);
 
         auditoriaService.registrar(psicologo, aplicacion, "CREAR_APLICACION",
-                "Creó una aplicación de " + instrumento.getNombre() + " para " + estudiante.getId());
+                "Creó una aplicación de " + instrumento.getNombre() + " para " + estudiante.getId()
+                        + " disponible por " + vigenciaMinutos + " minutos para ingresar");
         auditoriaService.registrar(psicologo, aplicacion, "GENERAR_CODIGO",
                 "Generó el código " + codigo.prefijo() + " · vence en "
-                        + MINUTOS_VIGENCIA_CODIGO + " minutos");
+                        + vigenciaMinutos + " minutos");
 
         return creada(aplicacion, codigo.codigo());
     }
@@ -127,14 +135,16 @@ public class AplicacionService {
         }
 
         CodigoGenerado codigo = generarCodigoUnico();
+        int vigenciaMinutos = vigencia(aplicacion);
         aplicacion.setCodigoHash(codigo.hash());
         aplicacion.setCodigoPrefijo(codigo.prefijo());
-        aplicacion.setVenceEn(Fechas.ahora().plusMinutes(MINUTOS_VIGENCIA_CODIGO));
+        aplicacion.setVenceEn(Fechas.ahora().plusMinutes(vigenciaMinutos));
         aplicacion.setUsado(false);
         aplicacionRepository.save(aplicacion);
 
         auditoriaService.registrar("RENOVAR_CODIGO",
-                "Renovó el código " + codigo.prefijo() + " de la aplicación " + aplicacion.getId());
+                "Renovó el código " + codigo.prefijo() + " de la aplicación " + aplicacion.getId()
+                        + " · vence en " + vigenciaMinutos + " minutos");
         return creada(aplicacion, codigo.codigo());
     }
 
@@ -226,6 +236,7 @@ public class AplicacionService {
                 Fechas.aMillis(aplicacion.getCreadaEn()),
                 Fechas.aMillisONull(aplicacion.getInicio()),
                 Fechas.aMillisONull(aplicacion.getFin()),
+                vigencia(aplicacion),
                 puntaje,
                 preguntas,
                 observaciones);
@@ -244,6 +255,7 @@ public class AplicacionService {
                 aplicacion.getEstado(),
                 Fechas.aMillis(aplicacion.getCreadaEn()),
                 Fechas.aMillis(aplicacion.getVenceEn()),
+                vigencia(aplicacion),
                 Boolean.TRUE.equals(aplicacion.getUsado()),
                 (int) respondidas,
                 (int) totalPreguntas);
@@ -259,7 +271,14 @@ public class AplicacionService {
                 aplicacion.getEstado(),
                 Fechas.aMillis(aplicacion.getCreadaEn()),
                 Fechas.aMillis(aplicacion.getVenceEn()),
+                vigencia(aplicacion),
                 codigo);
+    }
+
+    private int vigencia(Aplicacion aplicacion) {
+        return aplicacion.getVigenciaMinutos() == null
+                ? MINUTOS_VIGENCIA_POR_DEFECTO
+                : aplicacion.getVigenciaMinutos();
     }
 
     private Aplicacion buscar(Long id) {

@@ -249,6 +249,7 @@ Parámetros:
       "estado": "PENDIENTE",
       "creadaEn": 1764550000000,
       "venceEn": 1764551800000,
+      "vigenciaMinutos": 30,
       "usado": false,
       "respondidas": 0,
       "totalPreguntas": 12
@@ -266,8 +267,11 @@ Parámetros:
 Psicólogo. Solo acepta instrumentos en estado `DISPONIBLE`. Responde `201`.
 
 ```json
-{ "instrumentoId": 1, "estudianteId": "EST-001" }
+{ "instrumentoId": 1, "estudianteId": "EST-001", "vigenciaMinutos": 60 }
 ```
+
+`vigenciaMinutos` es opcional: define cuántos minutos tiene el estudiante para ingresar
+por primera vez. Si se omite vale `30`; el mínimo es `1` y el máximo `43200` (30 días).
 
 ```json
 {
@@ -279,17 +283,22 @@ Psicólogo. Solo acepta instrumentos en estado `DISPONIBLE`. Responde `201`.
   "estado": "PENDIENTE",
   "creadaEn": 1764550000000,
   "venceEn": 1764551800000,
+  "vigenciaMinutos": 60,
   "codigo": "ABCD-EFGH"
 }
 ```
 
 `codigo` es el **único momento** en que se devuelve el código completo. Se guarda un
-hash SHA-256, nunca el texto. El código vence a los 30 minutos y sirve una sola vez.
+hash SHA-256, nunca el texto. La vigencia limita solo el **primer ingreso**: si el
+estudiante no entra dentro de ese plazo, el código se rechaza como vencido. Una vez que
+la actividad está `EN_DESARROLLO`, puede volver a entrar con el mismo código sin límite
+de tiempo para responder.
 
 ### `POST /api/v1/psicologo/aplicaciones/{id}/codigo`
 
 Psicólogo. Genera un código nuevo y devuelve el mismo cuerpo que la creación.
-Solo funciona si la aplicación sigue `PENDIENTE` y sin usar. El código anterior deja de servir.
+Solo funciona si la aplicación sigue `PENDIENTE` y sin usar. El código anterior deja de
+servir y la vigencia vuelve a empezar con la misma duración elegida al crear la aplicación.
 
 ### `GET /api/v1/psicologo/aplicaciones/{id}`
 
@@ -317,6 +326,7 @@ aparecen sin respuesta. La app cliente debe avisar que todavía no hay resultado
   "creadaEn": 1764540000000,
   "inicio": 1764540300000,
   "fin": 1764541800000,
+  "vigenciaMinutos": 30,
   "puntaje": { "obtenido": 31, "maximo": 48 },
   "preguntas": [
     {
@@ -376,7 +386,7 @@ Psicólogo. Lo más reciente primero.
       "usuario": "Psic. Demo",
       "aplicacionId": 5,
       "accion": "GENERAR_CODIGO",
-      "detalle": "Generó el código ABCD · vence en 30 minutos"
+      "detalle": "Generó el código ABCD · vence en 60 minutos"
     }
   ],
   "pagina": 0,
@@ -431,8 +441,12 @@ Errores:
 | HTTP | `codigo` | Cuándo |
 |---|---|---|
 | 404 | `CODIGO_INVALIDO` | No existe (o el formato no es `XXXX-XXXX`) |
-| 410 | `CODIGO_VENCIDO` | Pasaron más de 30 minutos |
-| 409 | `CODIGO_USADO` | Ya se usó o la aplicación ya no está pendiente |
+| 410 | `CODIGO_VENCIDO` | No se ingresó dentro de la vigencia elegida |
+| 409 | `CODIGO_USADO` | La aplicación sigue pendiente pero el código ya se usó |
+| 409 | `ACTIVIDAD_FINALIZADA` | La actividad ya está `FINALIZADA` o `REVISADA` |
+
+Si la aplicación ya está `EN_DESARROLLO`, el mismo código sirve para **reingresar** y
+continuar donde quedó, aunque la vigencia inicial ya haya pasado.
 
 El token de estudiante no incluye nombre, RUT ni identificador de persona.
 

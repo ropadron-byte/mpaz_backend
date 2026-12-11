@@ -45,7 +45,7 @@ public class GlobalExceptionHandler {
         HttpStatus estado = switch (ex.getMotivo()) {
             case INVALIDO -> HttpStatus.NOT_FOUND;
             case VENCIDO -> HttpStatus.GONE;
-            case USADO -> HttpStatus.CONFLICT;
+            case USADO, FINALIZADA -> HttpStatus.CONFLICT;
         };
         return build(estado, ex.getMotivo().getCodigo(), ex.getMessage(), req, null);
     }

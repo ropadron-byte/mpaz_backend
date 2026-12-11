@@ -11,6 +11,7 @@ public record AplicacionResumenResponse(
         EstadoAplicacion estado,
         long creadaEn,
         long venceEn,
+        int vigenciaMinutos,
         boolean usado,
         int respondidas,
         int totalPreguntas) {

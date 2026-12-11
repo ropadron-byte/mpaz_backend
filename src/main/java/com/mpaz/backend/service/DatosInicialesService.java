@@ -142,7 +142,7 @@ public class DatosInicialesService {
 
         String codigo = generarCodigo(aplicacion);
         aplicacion.setVenceEn(Fechas.ahora().plusMinutes(
-                AplicacionService.MINUTOS_VIGENCIA_CODIGO));
+                AplicacionService.MINUTOS_VIGENCIA_POR_DEFECTO));
         aplicacionRepository.save(aplicacion);
 
         return Optional.of(codigo);
@@ -160,7 +160,8 @@ public class DatosInicialesService {
         aplicacion.setInstrumento(instrumento);
         aplicacion.setEstudiante(estudiante);
         aplicacion.setCreadaEn(creadaEn);
-        aplicacion.setVenceEn(creadaEn.plusMinutes(AplicacionService.MINUTOS_VIGENCIA_CODIGO));
+        aplicacion.setVenceEn(creadaEn.plusMinutes(AplicacionService.MINUTOS_VIGENCIA_POR_DEFECTO));
+        aplicacion.setVigenciaMinutos(AplicacionService.MINUTOS_VIGENCIA_POR_DEFECTO);
         aplicacion.setUsado(usado);
         aplicacion.setEstado(estado);
         aplicacion.setInicio(inicio);

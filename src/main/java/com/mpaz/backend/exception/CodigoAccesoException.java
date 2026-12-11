@@ -5,7 +5,8 @@ public class CodigoAccesoException extends RuntimeException {
     public enum Motivo {
         INVALIDO("CODIGO_INVALIDO", "Este código no es válido. Pide uno nuevo a tu psicólogo."),
         VENCIDO("CODIGO_VENCIDO", "Este código ya venció. Pide uno nuevo a tu psicólogo."),
-        USADO("CODIGO_USADO", "Este código ya se usó. Pide uno nuevo a tu psicólogo.");
+        USADO("CODIGO_USADO", "Este código ya se usó. Pide uno nuevo a tu psicólogo."),
+        FINALIZADA("ACTIVIDAD_FINALIZADA", "Esta actividad ya fue finalizada.");
 
         private final String codigo;
         private final String mensaje;

@@ -60,12 +60,15 @@ Clases: `InstrumentoService`, `Instrumento`, `OpcionInstrumento`, `Pregunta`.
 
 ## 4. Asignación de evaluación y código — 5 puntos
 
-- `POST /api/v1/psicologo/aplicaciones` recibe `instrumentoId` y `estudianteId`.
+- `POST /api/v1/psicologo/aplicaciones` recibe `instrumentoId`, `estudianteId` y la
+  `vigenciaMinutos` opcional (1 a 43200; 30 por defecto).
 - Solo permite instrumentos `DISPONIBLE`.
 - Crea la aplicación en estado `PENDIENTE` y devuelve un código `XXXX-XXXX`.
-- El código usa un alfabeto sin `0/O/1/I`, dura **30 minutos**, es de **un solo uso** y
-  solo se guarda su hash SHA-256.
-- `POST /api/v1/psicologo/aplicaciones/{id}/codigo` renueva el código mientras siga pendiente.
+- El código usa un alfabeto sin `0/O/1/I`, solo se guarda su hash SHA-256 y su vigencia
+  limita el primer ingreso. Si la actividad ya está en desarrollo, el mismo código permite
+  reingresar para continuar.
+- `POST /api/v1/psicologo/aplicaciones/{id}/codigo` renueva el código mientras siga pendiente
+  y reinicia la vigencia con la misma duración.
 
 Clases: `AplicacionService`, `CodigoService`.
 
@@ -149,6 +152,8 @@ Archivos: `V1__esquema_mpaz.sql`, `V2__datos_demo.sql`, entidades y repositorios
 10. `GET /auditoria` muestra todo el recorrido.
 
 También se puede probar el código demo de EST-004 que aparece una sola vez en el log al
-arrancar. Si esa aplicación ya se usó o el código venció, crea una aplicación nueva con
-`POST /api/v1/psicologo/aplicaciones` o renueva el código de una aplicación pendiente con
-`POST /api/v1/psicologo/aplicaciones/{id}/codigo`; ambas respuestas incluyen el código.
+arrancar. Si el código venció o la aplicación aún está pendiente con el código usado, crea
+una aplicación nueva con `POST /api/v1/psicologo/aplicaciones` o renueva el código de una
+aplicación pendiente con `POST /api/v1/psicologo/aplicaciones/{id}/codigo`; ambas respuestas
+incluyen el código. Si la aplicación ya está en desarrollo, el mismo código sirve para
+reingresar.
